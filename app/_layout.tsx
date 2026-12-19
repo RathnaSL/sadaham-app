@@ -5,9 +5,14 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { registerForPushNotificationsAsync } from "@/lib/registerNotifications";
  
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    registerForPushNotificationsAsync();
+  }, []);
 const [fontsLoaded] = useFonts({
  
  Basuru: require("../assets/fonts/Basuru.ttf"),
