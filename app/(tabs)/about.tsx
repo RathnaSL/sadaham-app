@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Image } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Linking, Alert } from "react-native";
 
 export default function AboutScreen() {
   return (
@@ -44,6 +44,10 @@ export default function AboutScreen() {
         Developed by 
         Rathna Samarasekara
       </Text>
+
+      <TouchableOpacity accessibilityRole="link" onPress={() => Linking.openURL("https://smartlankahub.com/sadaham-sarana-privacy-policy/").catch(() => Alert.alert("Privacy Policy", "Unable to open the link."))}>
+        <Text style={styles.privacyLink}>Privacy Policy</Text>
+      </TouchableOpacity>
         
     </ScrollView>
   );
@@ -96,5 +100,12 @@ const styles = StyleSheet.create({
   footer: {
     fontSize: 18,
     color: "#777",
+  },
+
+  privacyLink: {
+    fontSize: 15,
+    color: "#1556A0",
+    textDecorationLine: "underline",
+    paddingVertical: 8,
   },
 });

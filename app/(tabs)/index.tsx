@@ -1,4 +1,4 @@
-import { Alert, Linking, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import AdBanner from "@/components/AdBanner";
 
@@ -65,11 +65,6 @@ export default function HomeScreen() {
 
       </View>
       </ScrollView>
-      <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 12, paddingVertical: 2 }}>
-        <TouchableOpacity accessibilityRole="link" onPress={() => Linking.openURL("https://smartlankahub.com/sadaham-sarana-privacy-policy/").catch(() => Alert.alert("Privacy Policy", "Unable to open the link."))}>
-          <Text style={{ color: "#1556A0", textDecorationLine: "underline", fontSize: 11, paddingVertical: 4 }}>Privacy Policy</Text>
-        </TouchableOpacity>
-      </View>
       <View style={styles.adContainer}>
         <AdBanner />
       </View>
