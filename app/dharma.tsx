@@ -18,6 +18,8 @@ type VideoItem = {
   id: string;
   category?: string;
   source?: string;
+  channelTitle?: string;
+  thumbnail?: string;
 };
 
 const API_BASE = 'https://sadaham-backend-production.up.railway.app';
@@ -28,6 +30,9 @@ export default function DharmaScreen() {
   const [searchResults, setSearchResults] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [sessionId, setSessionId] = useState('');
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const searchVideos = async () => {
     const q = searchText.trim();
@@ -41,6 +46,8 @@ export default function DharmaScreen() {
       setLoading(true);
       setMessage('');
       setSearchResults([]);
+      setSessionId('');
+      setHasMore(false);
 
       const res = await fetch(`${API_BASE}/api/dharma/youtube-search`, {
         method: 'POST',
@@ -56,6 +63,8 @@ export default function DharmaScreen() {
       }
 
       setSearchResults(data.results);
+      setSessionId(data.sessionId || '');
+      setHasMore(!!data.hasMore);
     } catch {
       setMessage('Search failed. Internet/backend connection බලන්න.');
     } finally {
@@ -63,10 +72,39 @@ export default function DharmaScreen() {
     }
   };
 
+  const loadMore = async () => {
+    if (!sessionId || loadingMore) return;
+    try {
+      setLoadingMore(true);
+      const res = await fetch(`${API_BASE}/api/dharma/youtube-search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: searchText.trim(), sessionId }),
+      });
+      const data = await res.json();
+      if (data?.ok && Array.isArray(data.results) && data.results.length > 0) {
+        setSearchResults(prev => {
+          const seen = new Set(prev.map(v => v.id));
+          return [...prev, ...data.results.filter((v: VideoItem) => !seen.has(v.id))];
+        });
+        setHasMore(!!data.hasMore);
+      } else {
+        setHasMore(false);
+        if (data?.message) setMessage(data.message);
+      }
+    } catch {
+      setMessage('Search failed. Internet/backend connection බලන්න.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const clearSearch = () => {
     setSearchText('');
     setSearchResults([]);
     setMessage('');
+    setSessionId('');
+    setHasMore(false);
   };
 
   return (
@@ -132,10 +170,15 @@ export default function DharmaScreen() {
 
                 <View style={styles.videoInfo}>
                   <Text style={styles.videoTitle}>{video.title}</Text>
-                  <Text style={styles.videoSub}>App එක ඇතුළේ බලන්න</Text>
+                  <Text style={styles.videoSub}>{video.channelTitle || 'App එක ඇතුළේ බලන්න'}</Text>
                 </View>
               </TouchableOpacity>
             ))}
+            {hasMore && (
+              <TouchableOpacity style={styles.searchButton} onPress={loadMore} disabled={loadingMore}>
+                <Text style={styles.searchButtonText}>{loadingMore ? 'සොයමින්...' : 'තව බලන්න'}</Text>
+              </TouchableOpacity>
+            )}
           </>
         ) : (
           <View style={styles.emptyBox}>
